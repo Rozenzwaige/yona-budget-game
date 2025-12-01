@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta charset="UTF-8">
+<title>איפה התקציב של יונה?</title>
+<style>
+  body {
+    direction: rtl;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    background: #f3f3f3;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+  }
+
+  h1 {
+    font-size: 24px;
+    margin-top: 20px;
+  }
+
+  p {
+    margin: 5px 0 10px;
+  }
+
+  #stats {
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+
+  #game-area {
+    position: relative;
+    width: 100vw;
+    height: 70vh;
+    overflow: hidden;
+  }
+
+  #yona {
+    position: absolute;
+    width: 120px;
+    height: auto;
+    cursor: pointer;
+    /* ערך התחלתי של זמן בריחה */
+    transition: left 0.12s ease-out, top 0.12s ease-out;
+  }
+
+  #share-wrap {
+    margin: 10px 0 15px;
+  }
+
+  #share-btn {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  #share-status {
+    display: block;
+    margin-top: 5px;
+    font-size: 12px;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+
+<h1>יונה יהב מסתיר את תקציב 2026 – תצליחו לתפוס אותו?</h1>
+<p>לחצו על יונה כדי "לתפוס" את התקציב… כל קליק והוא בורח יותר מהר 😅</p>
+
+<div id="stats">
+  ניסיונות לתפוס את יונה: <span id="attempts">0</span>
+</div>
+
+<div id="game-area">
+  <!-- שים כאן את התמונה שלך במקום yona.png -->
+  <img id="yona" src="yona.png" alt="יונה בורח עם התקציב">
+</div>
+
+<div id="share-wrap">
+  <button id="share-btn">שתפו את המשחק לחברים 📲</button>
+  <span id="share-status"></span>
+</div>
+
+<script>
+  const yona = document.getElementById("yona");
+  const gameArea = document.getElementById("game-area");
+  const attemptsSpan = document.getElementById("attempts");
+  const shareBtn = document.getElementById("share-btn");
+  const shareStatus = document.getElementById("share-status");
+
+  let attempts = 0;
+  let currentSpeed = 0.12; // שניות – זמן בריחה התחלתי
+
+  function updateAttempts() {
+    attemptsSpan.textContent = attempts;
+  }
+
+  function moveYona(speedUp = false) {
+    const maxX = gameArea.clientWidth - yona.clientWidth;
+    const maxY = gameArea.clientHeight - yona.clientHeight;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    if (speedUp) {
+      // כל ניסיון מקצר את זמן האנימציה קצת – יונה בורח יותר מהר
+      currentSpeed = Math.max(currentSpeed * 0.9, 0.03); // לא פחות מ-0.03s
+      yona.style.transition = `left ${currentSpeed}s ease-out, top ${currentSpeed}s ease-out`;
+    }
+
+    yona.style.left = x + "px";
+    yona.style.top = y + "px";
+  }
+
+  // כשמנסים לתפוס – הוא בורח וסופרים ניסיון
+  yona.addEventListener("click", (event) => {
+    event.stopPropagation(); // שלא ייספר כקליק על הרקע במקרה
+    attempts++;
+    updateAttempts();
+    moveYona(true);
+  });
+
+  // גם כשהעכבר מתקרב אליו – הוא בורח (אפקט בריחה)
+  yona.addEventListener("mouseenter", () => {
+    moveYona();
+  });
+
+  // מיקום ראשוני
+  window.addEventListener("load", () => {
+    moveYona();
+  });
+
+  // כפתור שיתוף
+  shareBtn.addEventListener("click", async () => {
+    const shareData = {
+      title: "יונה יהב מסתיר את התקציב",
+      text: "תראו אם אתם מצליחים לתפוס את יונה יהב לפני שהוא בורח עם תקציב 2026 💸",
+      url: window.location.href
+    };
+
+    shareStatus.textContent = "";
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        shareStatus.textContent = "נשלח 🎉";
+      } catch (err) {
+        shareStatus.textContent = "השיתוף בוטל.";
+      }
+    } else if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(shareData.url);
+        shareStatus.textContent = "הקישור הועתק ללוח. הדביקו אותו בווטסאפ/איפה שבא לכם 🙂";
+      } catch (err) {
+        shareStatus.textContent = "לא הצלחתי להעתיק אוטומטית, נסו להעתיק ידנית מהשורת כתובת.";
+      }
+    } else {
+      shareStatus.textContent = "הדפדפן לא תומך בשיתוף אוטומטי, נסו מהטלפון או העתיקו את ה-URL ידנית.";
+    }
+  });
+</script>
+
+</body>
+</html>
